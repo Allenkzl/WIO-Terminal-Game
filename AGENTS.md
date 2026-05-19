@@ -13,6 +13,8 @@
 ## 目录结构
 
 - `hello_world/`: Arduino sketch 目录
+- `snake_game/`: Wio Terminal 贪吃蛇 sketch 与游戏逻辑
+- `tests/`: 本机 C++ 逻辑测试
 - `docs/sessions/`: 会话日志
 - `docs/superpowers/plans/`: Superpowers 实施计划
 
@@ -23,10 +25,12 @@
 | 分支 | 任务 |
 |------|------|
 | `feature/hello-world` | 跑通 Wio Terminal Hello World 编译与上传流程 |
+| `feature/snake-game` | 添加五向键控制、左上角按钮加速的贪吃蛇小游戏 |
 
 ### 已完成功能
 
 - Wio Terminal LCD Hello World 示例：可编译并通过 UF2 bootloader 上传到设备。
+- Wio Terminal 贪吃蛇小游戏：五向键控制方向，`WIO_KEY_A` 按住加速，中心键在 Game Over 后重开。
 
 ## 重要约定
 
@@ -42,3 +46,4 @@
 | 日期 | 分支 | 说明 |
 |------|------|------|
 | 2026-05-19 | `feature/hello-world` | 初始化 Wio Terminal Hello World 示例项目 |
+| 2026-05-19 | `feature/snake-game` | 添加 Wio Terminal 贪吃蛇小游戏 |

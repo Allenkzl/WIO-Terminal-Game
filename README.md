@@ -1,6 +1,9 @@
 # Wio Terminal Hello World
 
-Minimal Arduino CLI example for Seeed Studio Wio Terminal. The sketch prints `Hello World` on the built-in LCD.
+Arduino CLI examples for Seeed Studio Wio Terminal.
+
+- `hello_world`: prints `Hello World` on the built-in LCD.
+- `snake_game`: playable Snake game controlled by the five-way switch. Hold `WIO_KEY_A` to accelerate.
 
 ## Compile
 
@@ -38,3 +41,38 @@ cp build/hello_world/hello_world.ino.uf2 /Volumes/Arduino/
 ```
 
 To enter bootloader mode manually, quickly slide the Wio Terminal power/reset switch twice. The blue LED should breathe and the `Arduino` volume should mount.
+
+## Snake Game
+
+Run the logic test:
+
+```bash
+c++ -std=c++17 -I. tests/snake_logic_test.cpp -o /tmp/snake_logic_test && /tmp/snake_logic_test
+```
+
+Compile:
+
+```bash
+arduino-cli compile \
+  --fqbn Seeeduino:samd:seeed_wio_terminal \
+  --library /Users/allen/Library/Arduino15/packages/Seeeduino/hardware/samd/1.8.5/libraries/Seeed_Arduino_LCD \
+  --export-binaries \
+  --output-dir build/snake_game \
+  snake_game
+```
+
+Generate and upload UF2:
+
+```bash
+node tools/bin-to-uf2.mjs \
+  build/snake_game/snake_game.ino.bin \
+  build/snake_game/snake_game.ino.uf2
+
+cp build/snake_game/snake_game.ino.uf2 /Volumes/Arduino/
+```
+
+Controls:
+
+- Five-way switch up/down/left/right: change direction
+- Top-left button `WIO_KEY_A`: hold to accelerate
+- Five-way switch center press: restart after game over
