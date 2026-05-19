@@ -34,14 +34,17 @@ public:
     score_ = 0;
     length_ = 4;
     foodSequence_ = 0;
+    ateFoodLastStep_ = false;
 
     const int8_t centerX = width_ / 2;
     const int8_t centerY = height_ / 2;
     for (uint16_t i = 0; i < length_; i += 1) {
       snake_[i] = {static_cast<int8_t>(centerX - i), centerY};
     }
+    lastTail_ = snake_[length_ - 1];
 
     placeFood();
+    lastFood_ = food_;
   }
 
   void setDirection(Direction next) {
@@ -57,12 +60,17 @@ public:
 
     direction_ = pendingDirection_;
     const Cell next = nextHead();
+    ateFoodLastStep_ = false;
+    lastTail_ = snake_[length_ - 1];
+    lastFood_ = food_;
+
     if (isWall(next) || occupies(next, length_)) {
       state_ = GameState::GameOver;
       return;
     }
 
     const bool ateFood = sameCell(next, food_);
+    ateFoodLastStep_ = ateFood;
     const uint16_t newLength = ateFood && length_ < MaxCells ? length_ + 1 : length_;
 
     for (uint16_t i = newLength - 1; i > 0; i -= 1) {
@@ -109,6 +117,18 @@ public:
     return occupies(cell, length_);
   }
 
+  Cell lastTail() const {
+    return lastTail_;
+  }
+
+  Cell lastFood() const {
+    return lastFood_;
+  }
+
+  bool ateFoodLastStep() const {
+    return ateFoodLastStep_;
+  }
+
   void setFoodForTest(Cell food) {
     food_ = food;
   }
@@ -122,8 +142,11 @@ private:
   uint16_t score_;
   uint16_t length_;
   uint16_t foodSequence_;
+  bool ateFoodLastStep_;
   Cell snake_[MaxCells];
   Cell food_;
+  Cell lastTail_;
+  Cell lastFood_;
 
   static bool sameCell(Cell a, Cell b) {
     return a.x == b.x && a.y == b.y;

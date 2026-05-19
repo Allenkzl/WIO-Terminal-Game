@@ -22,6 +22,9 @@ static void test_movement_and_reverse_prevention() {
   assert(game.direction() == Direction::Right);
   assert(game.head().x == 17);
   assert(game.head().y == 12);
+  assert(game.lastTail().x == 13);
+  assert(game.lastTail().y == 12);
+  assert(!game.ateFoodLastStep());
 
   game.setDirection(Direction::Up);
   game.step();
@@ -40,6 +43,9 @@ static void test_food_growth_and_score() {
   assert(game.length() == 5);
   assert(game.head().x == 17);
   assert(game.head().y == 12);
+  assert(game.ateFoodLastStep());
+  assert(game.lastFood().x == 17);
+  assert(game.lastFood().y == 12);
   assert(!(game.food().x == 17 && game.food().y == 12));
 }
 

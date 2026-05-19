@@ -54,6 +54,10 @@ static void drawCell(Cell cell, uint16_t color) {
   tft.fillRect(x + 1, y + 1, CellSize - 2, CellSize - 2, color);
 }
 
+static void clearCell(Cell cell) {
+  drawCell(cell, BackgroundColor);
+}
+
 static void drawScore() {
   if (game.score() == lastRenderedScore && game.state() == lastRenderedState) {
     return;
@@ -101,6 +105,24 @@ static void drawBoard() {
   }
 }
 
+static void drawGameStep(Cell previousHead) {
+  if (!game.ateFoodLastStep()) {
+    clearCell(game.lastTail());
+  }
+
+  drawCell(previousHead, SnakeBodyColor);
+  drawCell(game.head(), SnakeHeadColor);
+
+  if (game.ateFoodLastStep()) {
+    drawCell(game.food(), FoodColor);
+    drawScore();
+  }
+
+  if (game.state() == GameState::GameOver) {
+    drawBoard();
+  }
+}
+
 static void restartGame() {
   game.reset();
   lastRenderedScore = 0xffff;
@@ -134,8 +156,9 @@ void loop() {
   const uint16_t tickMs = pressed(WIO_KEY_A) ? FastTickMs : NormalTickMs;
   const uint32_t now = millis();
   if (now - lastTickAt >= tickMs) {
+    const Cell previousHead = game.head();
     game.step();
-    drawBoard();
+    drawGameStep(previousHead);
     lastTickAt = now;
   }
 }

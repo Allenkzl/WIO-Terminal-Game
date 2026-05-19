@@ -76,3 +76,5 @@ Controls:
 - Five-way switch up/down/left/right: change direction
 - Top-left button `WIO_KEY_A`: hold to accelerate
 - Five-way switch center press: restart after game over
+
+Rendering note: the Snake game uses incremental cell redraws during movement instead of clearing the whole screen each tick. Full-screen redraw is reserved for start, restart, and game over screens.
