@@ -93,13 +93,49 @@ static void drawHomeItem(uint8_t index, const char* name, const char* badge, boo
   tft.print(badge);
 }
 
+static const char* homeGameName(uint8_t index) {
+  if (index == 1) {
+    return "Blocks";
+  }
+  if (index == 2) {
+    return "Sky Raid";
+  }
+  return "Snake";
+}
+
+static const char* homeGameBadge(uint8_t index) {
+  if (index == 1) {
+    return "02";
+  }
+  if (index == 2) {
+    return "03";
+  }
+  return "GO";
+}
+
+static void clearHomeItem(uint8_t index) {
+  const int16_t y = 80 + index * 48;
+  tft.fillRect(12, y - 2, 300, 49, PanelColor);
+}
+
+static void redrawHomeItem(uint8_t index) {
+  clearHomeItem(index);
+  drawHomeItem(index, homeGameName(index), homeGameBadge(index), menu.selectedIndex() == index);
+}
+
+static void redrawHomeSelection(uint8_t previousIndex) {
+  if (previousIndex == menu.selectedIndex()) {
+    return;
+  }
+  redrawHomeItem(previousIndex);
+  redrawHomeItem(menu.selectedIndex());
+}
+
 static void drawHome() {
   tft.fillScreen(BackgroundColor);
   tft.fillRect(0, 0, 320, 240, PanelColor);
 
   tft.drawRect(9, 9, 302, 222, 0x632C);
-  tft.fillRect(214, -18, 128, 128, 0x39A7);
-  tft.drawRect(234, 2, 86, 86, 0x7BEF);
 
   tft.setTextColor(TextColor, PanelColor);
   tft.setTextSize(3);
@@ -111,9 +147,9 @@ static void drawHome() {
   tft.setCursor(18, 48);
   tft.print("WIO TERMINAL HANDHELD");
 
-  drawHomeItem(0, "Snake", "GO", menu.selectedIndex() == 0);
-  drawHomeItem(1, "Blocks", "02", menu.selectedIndex() == 1);
-  drawHomeItem(2, "Sky Raid", "03", menu.selectedIndex() == 2);
+  redrawHomeItem(0);
+  redrawHomeItem(1);
+  redrawHomeItem(2);
 
   tft.setTextColor(MutedColor, PanelColor);
   tft.setTextSize(1);
@@ -259,11 +295,13 @@ static void enterSelected() {
 
 static void handleHome() {
   if (pressedEdge(WIO_5S_UP, lastUp)) {
+    const uint8_t previousIndex = menu.selectedIndex();
     menu.moveUp();
-    drawHome();
+    redrawHomeSelection(previousIndex);
   } else if (pressedEdge(WIO_5S_DOWN, lastDown)) {
+    const uint8_t previousIndex = menu.selectedIndex();
     menu.moveDown();
-    drawHome();
+    redrawHomeSelection(previousIndex);
   } else if (pressedEdge(WIO_5S_PRESS, lastPress)) {
     enterSelected();
   }

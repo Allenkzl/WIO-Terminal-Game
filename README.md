@@ -115,3 +115,5 @@ Home controls:
 - Five-way switch up/down: choose a game
 - Five-way switch center: enter selected game
 - Top-right button `WIO_KEY_C`: return home from a game or Coming Soon page
+
+Rendering note: the home menu redraws only the previous and current selected rows when moving up or down. The decorative top-right background block from the browser mockup is omitted on device to avoid an unwanted dark square on the TFT.
