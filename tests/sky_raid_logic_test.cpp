@@ -13,12 +13,12 @@ static void test_initial_state_and_movement_bounds() {
   for (int i = 0; i < 40; i += 1) {
     game.moveLeft();
   }
-  assert(game.playerX() == 0);
+  assert(game.playerX() == 1);
 
   for (int i = 0; i < 40; i += 1) {
     game.moveRight();
   }
-  assert(game.playerX() == SkyRaidGame::Width - 1);
+  assert(game.playerX() == SkyRaidGame::Width - 2);
 }
 
 static void test_fire_and_bullet_moves() {
@@ -49,7 +49,7 @@ static void test_enemy_collision_game_over() {
   SkyRaidGame game;
 
   game.setPlayerXForTest(3);
-  game.spawnEnemyForTest(3, SkyRaidGame::PlayerY - 1);
+  game.spawnEnemyForTest(2, SkyRaidGame::PlayerY - 1);
   game.step();
 
   assert(game.state() == SkyRaidState::GameOver);

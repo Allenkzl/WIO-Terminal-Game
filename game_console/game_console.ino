@@ -13,6 +13,17 @@ constexpr uint16_t NormalTickMs = 180;
 constexpr uint16_t FastTickMs = 70;
 constexpr uint16_t BlocksTickMs = 480;
 constexpr uint16_t SkyRaidTickMs = 150;
+constexpr int16_t BlocksCellW = 18;
+constexpr int16_t BlocksCellH = 12;
+constexpr int16_t BlocksLeft = 8;
+constexpr int16_t BlocksTop = 12;
+constexpr int16_t BlocksBoardW = BlocksGame::BoardWidth * BlocksCellW;
+constexpr int16_t BlocksBoardH = BlocksGame::BoardHeight * BlocksCellH;
+constexpr int16_t SkyRaidCell = 12;
+constexpr int16_t SkyRaidLeft = 64;
+constexpr int16_t SkyRaidTop = 20;
+constexpr int16_t SkyRaidBoardW = SkyRaidGame::Width * SkyRaidCell;
+constexpr int16_t SkyRaidBoardH = SkyRaidGame::Height * SkyRaidCell;
 
 constexpr uint16_t BackgroundColor = TFT_BLACK;
 constexpr uint16_t PanelColor = 0x2104;
@@ -37,13 +48,17 @@ uint32_t lastTickAt = 0;
 uint32_t lastBlocksTickAt = 0;
 uint32_t lastSkyRaidTickAt = 0;
 uint16_t lastRenderedScore = 0xffff;
+uint16_t lastBlocksRenderedScore = 0xffff;
 GameState lastRenderedState = GameState::GameOver;
+BlocksState lastBlocksRenderedState = BlocksState::GameOver;
+uint16_t renderedBlocksCells[BlocksGame::BoardHeight][BlocksGame::BoardWidth];
 bool lastUp = false;
 bool lastDown = false;
 bool lastLeft = false;
 bool lastRight = false;
 bool lastPress = false;
-bool lastBack = false;
+bool lastB = false;
+bool lastC = false;
 
 static bool pressed(uint32_t pin) {
   return digitalRead(pin) == LOW;
@@ -62,7 +77,8 @@ static void resetButtonEdges() {
   lastLeft = pressed(WIO_5S_LEFT);
   lastRight = pressed(WIO_5S_RIGHT);
   lastPress = pressed(WIO_5S_PRESS);
-  lastBack = pressed(WIO_KEY_C);
+  lastB = pressed(WIO_KEY_B);
+  lastC = pressed(WIO_KEY_C);
 }
 
 static void setupButtons() {
@@ -72,6 +88,7 @@ static void setupButtons() {
   pinMode(WIO_5S_RIGHT, INPUT_PULLUP);
   pinMode(WIO_5S_PRESS, INPUT_PULLUP);
   pinMode(WIO_KEY_A, INPUT_PULLUP);
+  pinMode(WIO_KEY_B, INPUT_PULLUP);
   pinMode(WIO_KEY_C, INPUT_PULLUP);
   resetButtonEdges();
 }
@@ -188,7 +205,7 @@ static void drawComingSoon() {
   tft.setTextColor(MutedColor, PanelColor);
   tft.setTextSize(1);
   tft.setCursor(86, 218);
-  tft.print("TOP RIGHT KEY: HOME");
+  tft.print("TOP MIDDLE KEY: HOME");
 }
 
 static uint16_t blockPieceColor(BlockPieceType type) {
@@ -214,82 +231,147 @@ static uint16_t blockPieceColor(BlockPieceType type) {
 }
 
 static void drawBlocksCell(int8_t x, int8_t y, uint16_t color) {
-  const int16_t cell = 11;
-  const int16_t left = 24;
-  const int16_t top = 28;
-  tft.fillRect(left + x * cell + 1, top + y * cell + 1, cell - 2, cell - 2, color);
+  tft.fillRect(BlocksLeft + x * BlocksCellW + 1, BlocksTop + y * BlocksCellH + 1, BlocksCellW - 2, BlocksCellH - 2, color);
+}
+
+static uint16_t desiredBlocksCellColor(int8_t x, int8_t y) {
+  if (blocks.hasBoardCell(x, y)) {
+    return TFT_GREEN;
+  }
+  if (blocks.state() == BlocksState::Playing && blocks.isActiveCell(x, y)) {
+    return blockPieceColor(blocks.activeType());
+  }
+  return 0x0841;
+}
+
+static void invalidateBlocksCells() {
+  for (int8_t y = 0; y < BlocksGame::BoardHeight; y += 1) {
+    for (int8_t x = 0; x < BlocksGame::BoardWidth; x += 1) {
+      renderedBlocksCells[y][x] = 0xffff;
+    }
+  }
+}
+
+static void drawBlocksStatus() {
+  if (blocks.score() == lastBlocksRenderedScore) {
+    return;
+  }
+  tft.fillRect(204, 48, 104, 16, BackgroundColor);
+  tft.setTextColor(TextColor, BackgroundColor);
+  tft.setTextSize(1);
+  tft.setCursor(204, 52);
+  tft.print("Score ");
+  tft.print(blocks.score());
+  lastBlocksRenderedScore = blocks.score();
+}
+
+static void drawBlocksFrame() {
+  tft.fillScreen(BackgroundColor);
+  tft.drawRect(BlocksLeft - 1, BlocksTop - 1, BlocksBoardW + 2, BlocksBoardH + 2, 0x6B4D);
+
+  tft.setTextColor(TextColor, BackgroundColor);
+  tft.setTextSize(2);
+  tft.setCursor(204, 18);
+  tft.print("Blocks");
+  tft.setTextSize(1);
+  tft.setCursor(204, 84);
+  tft.print("LEFT/RIGHT");
+  tft.setCursor(204, 104);
+  tft.print("DOWN DROP");
+  tft.setCursor(204, 124);
+  tft.print("CENTER HARD");
+  tft.setCursor(204, 144);
+  tft.print("C ROTATE");
+  tft.setCursor(204, 218);
+  tft.print("B HOME");
 }
 
 static void drawBlocksBoard() {
-  tft.fillScreen(BackgroundColor);
-  tft.setTextColor(TextColor, BackgroundColor);
-  tft.setTextSize(2);
-  tft.setCursor(156, 30);
-  tft.print("Blocks");
-  tft.setTextSize(1);
-  tft.setCursor(156, 58);
-  tft.print("Score ");
-  tft.print(blocks.score());
-  tft.setCursor(156, 218);
-  tft.print("C: HOME");
+  drawBlocksStatus();
 
-  tft.drawRect(23, 27, BlocksGame::BoardWidth * 11 + 2, BlocksGame::BoardHeight * 11 + 2, 0x6B4D);
   for (int8_t y = 0; y < BlocksGame::BoardHeight; y += 1) {
     for (int8_t x = 0; x < BlocksGame::BoardWidth; x += 1) {
-      if (blocks.hasBoardCell(x, y)) {
-        drawBlocksCell(x, y, CardColor);
-      } else {
-        drawBlocksCell(x, y, 0x0841);
+      const uint16_t color = desiredBlocksCellColor(x, y);
+      if (renderedBlocksCells[y][x] != color) {
+        drawBlocksCell(x, y, color);
+        renderedBlocksCells[y][x] = color;
       }
     }
   }
 
   if (blocks.state() == BlocksState::Playing) {
-    const uint16_t color = blockPieceColor(blocks.activeType());
-    for (uint8_t i = 0; i < 4; i += 1) {
-      const BlockCell cell = blocks.activeCell(i);
-      if (cell.y >= 0) {
-        drawBlocksCell(cell.x, cell.y, color);
-      }
+    if (lastBlocksRenderedState != BlocksState::Playing) {
+      tft.fillRect(202, 92, 110, 78, BackgroundColor);
     }
   } else {
-    tft.fillRect(142, 92, 160, 62, TFT_BLACK);
-    tft.drawRect(142, 92, 160, 62, GameOverColor);
-    tft.setTextColor(GameOverColor, TFT_BLACK);
-    tft.setTextSize(2);
-    tft.setCursor(164, 106);
-    tft.print("GAME OVER");
-    tft.setTextColor(TextColor, TFT_BLACK);
-    tft.setTextSize(1);
-    tft.setCursor(166, 132);
-    tft.print("CENTER RESTART");
+    if (lastBlocksRenderedState != BlocksState::GameOver) {
+      tft.fillRect(202, 92, 110, 78, TFT_BLACK);
+      tft.drawRect(202, 92, 110, 78, GameOverColor);
+      tft.setTextColor(GameOverColor, TFT_BLACK);
+      tft.setTextSize(1);
+      tft.setCursor(218, 110);
+      tft.print("GAME");
+      tft.setCursor(218, 124);
+      tft.print("OVER");
+      tft.setTextColor(TextColor, TFT_BLACK);
+      tft.setTextSize(1);
+      tft.setCursor(210, 148);
+      tft.print("CENTER");
+    }
   }
+  lastBlocksRenderedState = blocks.state();
 }
 
 static void startBlocks() {
   blocks.reset();
+  lastBlocksRenderedScore = 0xffff;
+  lastBlocksRenderedState = BlocksState::GameOver;
+  invalidateBlocksCells();
+  drawBlocksFrame();
   drawBlocksBoard();
   lastBlocksTickAt = millis();
 }
 
 static void drawSkyRaidCell(int8_t x, int8_t y, uint16_t color) {
-  const int16_t cell = 12;
-  const int16_t left = 64;
-  const int16_t top = 20;
-  tft.fillRect(left + x * cell + 1, top + y * cell + 1, cell - 2, cell - 2, color);
+  if (x < 0 || x >= SkyRaidGame::Width || y < 0 || y >= SkyRaidGame::Height) {
+    return;
+  }
+  tft.fillRect(SkyRaidLeft + x * SkyRaidCell + 1, SkyRaidTop + y * SkyRaidCell + 1, SkyRaidCell - 2, SkyRaidCell - 2, color);
 }
 
-static void drawSkyRaidBoard() {
-  tft.fillScreen(BackgroundColor);
+static void drawSkyRaidShip(int8_t x, int8_t y, uint16_t color) {
+  drawSkyRaidCell(x - 1, y, color);
+  drawSkyRaidCell(x, y, color);
+  drawSkyRaidCell(x + 1, y, color);
+  drawSkyRaidCell(x - 1, y - 1, color);
+  drawSkyRaidCell(x + 1, y - 1, color);
+}
+
+static void drawSkyRaidStatus() {
+  tft.fillRect(4, 0, 180, 18, BackgroundColor);
   tft.setTextColor(TextColor, BackgroundColor);
   tft.setTextSize(1);
   tft.setCursor(4, 4);
   tft.print("Sky Raid  Score ");
   tft.print(skyRaid.score());
-  tft.setCursor(244, 4);
-  tft.print("C:HOME");
+}
 
-  tft.drawRect(63, 19, SkyRaidGame::Width * 12 + 2, SkyRaidGame::Height * 12 + 2, 0x6B4D);
+static void drawSkyRaidFrame() {
+  tft.fillScreen(BackgroundColor);
+  drawSkyRaidStatus();
+  tft.setTextColor(TextColor, BackgroundColor);
+  tft.setTextSize(1);
+  tft.setCursor(226, 4);
+  tft.print("C:FIRE");
+  tft.setCursor(276, 4);
+  tft.print("B:HOME");
+  tft.drawRect(SkyRaidLeft - 1, SkyRaidTop - 1, SkyRaidBoardW + 2, SkyRaidBoardH + 2, 0x6B4D);
+}
+
+static void drawSkyRaidBoard() {
+  tft.fillRect(SkyRaidLeft, SkyRaidTop, SkyRaidBoardW, SkyRaidBoardH, BackgroundColor);
+  drawSkyRaidStatus();
+
   for (int8_t y = 0; y < SkyRaidGame::Height; y += 1) {
     for (int8_t x = 0; x < SkyRaidGame::Width; x += 1) {
       drawSkyRaidCell(x, y, 0x0841);
@@ -305,7 +387,7 @@ static void drawSkyRaidBoard() {
       drawSkyRaidCell(enemy.x, enemy.y, TFT_RED);
     }
   }
-  drawSkyRaidCell(skyRaid.playerX(), SkyRaidGame::PlayerY, TFT_CYAN);
+  drawSkyRaidShip(skyRaid.playerX(), SkyRaidGame::PlayerY, TFT_CYAN);
 
   if (skyRaid.state() == SkyRaidState::GameOver) {
     tft.fillRect(72, 88, 176, 72, TFT_BLACK);
@@ -323,6 +405,7 @@ static void drawSkyRaidBoard() {
 
 static void startSkyRaid() {
   skyRaid.reset();
+  drawSkyRaidFrame();
   drawSkyRaidBoard();
   lastSkyRaidTickAt = millis();
 }
@@ -361,8 +444,8 @@ static void drawSnakeScore() {
   tft.print("Score ");
   tft.print(snake.score());
   tft.setTextSize(1);
-  tft.setCursor(225, 6);
-  tft.print("C: HOME");
+  tft.setCursor(188, 6);
+  tft.print("C: FAST  B: HOME");
 
   lastRenderedScore = snake.score();
   lastRenderedState = snake.state();
@@ -460,13 +543,13 @@ static void handleHome() {
 }
 
 static void handleComingSoon() {
-  if (pressedEdge(WIO_KEY_C, lastBack)) {
+  if (pressedEdge(WIO_KEY_B, lastB)) {
     goHome();
   }
 }
 
 static void handleBlocks() {
-  if (pressedEdge(WIO_KEY_C, lastBack)) {
+  if (pressedEdge(WIO_KEY_B, lastB)) {
     goHome();
     return;
   }
@@ -485,7 +568,7 @@ static void handleBlocks() {
   } else if (pressedEdge(WIO_5S_RIGHT, lastRight)) {
     blocks.moveRight();
     changed = true;
-  } else if (pressedEdge(WIO_5S_UP, lastUp)) {
+  } else if (pressedEdge(WIO_KEY_C, lastC)) {
     blocks.rotate();
     changed = true;
   } else if (pressedEdge(WIO_5S_DOWN, lastDown)) {
@@ -509,7 +592,7 @@ static void handleBlocks() {
 }
 
 static void handleSkyRaid() {
-  if (pressedEdge(WIO_KEY_C, lastBack)) {
+  if (pressedEdge(WIO_KEY_B, lastB)) {
     goHome();
     return;
   }
@@ -529,7 +612,7 @@ static void handleSkyRaid() {
     skyRaid.moveRight();
     changed = true;
   }
-  if (pressedEdge(WIO_5S_PRESS, lastPress) || pressedEdge(WIO_5S_UP, lastUp)) {
+  if (pressedEdge(WIO_KEY_C, lastC)) {
     skyRaid.fire();
     changed = true;
   }
@@ -547,7 +630,7 @@ static void handleSkyRaid() {
 }
 
 static void handleSnake() {
-  if (pressedEdge(WIO_KEY_C, lastBack)) {
+  if (pressedEdge(WIO_KEY_B, lastB)) {
     goHome();
     return;
   }
@@ -561,7 +644,7 @@ static void handleSnake() {
 
   readSnakeDirection();
 
-  const uint16_t tickMs = pressed(WIO_KEY_A) ? FastTickMs : NormalTickMs;
+  const uint16_t tickMs = pressed(WIO_KEY_C) ? FastTickMs : NormalTickMs;
   const uint32_t now = millis();
   if (now - lastTickAt >= tickMs) {
     const Cell previousHead = snake.head();

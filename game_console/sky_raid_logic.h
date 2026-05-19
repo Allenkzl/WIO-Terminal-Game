@@ -77,13 +77,13 @@ public:
   }
 
   void moveLeft() {
-    if (playerX_ > 0) {
+    if (playerX_ > 1) {
       playerX_ -= 1;
     }
   }
 
   void moveRight() {
-    if (playerX_ < Width - 1) {
+    if (playerX_ < Width - 2) {
       playerX_ += 1;
     }
   }
@@ -173,7 +173,8 @@ private:
       if (!enemies_[i].active) {
         continue;
       }
-      if (enemies_[i].y >= Height - 1 || (enemies_[i].x == playerX_ && enemies_[i].y >= PlayerY)) {
+      const bool hitsShip = enemies_[i].x >= playerX_ - 1 && enemies_[i].x <= playerX_ + 1 && enemies_[i].y >= PlayerY - 1;
+      if (enemies_[i].y >= Height - 1 || hitsShip) {
         state_ = SkyRaidState::GameOver;
         return;
       }

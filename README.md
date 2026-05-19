@@ -3,7 +3,7 @@
 Arduino CLI examples for Seeed Studio Wio Terminal.
 
 - `hello_world`: prints `Hello World` on the built-in LCD.
-- `snake_game`: playable Snake game controlled by the five-way switch. Hold `WIO_KEY_A` to accelerate.
+- `snake_game`: playable Snake game controlled by the five-way switch. Hold `WIO_KEY_A` to accelerate in the standalone sketch.
 - `game_console`: game-console home menu using the selected card UI. It launches Snake, Blocks, and Sky Raid.
 
 ## Compile
@@ -114,21 +114,28 @@ Home controls:
 
 - Five-way switch up/down: choose a game
 - Five-way switch center: enter selected game
-- Top-right button `WIO_KEY_C`: return home from any game
+- Top-middle button `WIO_KEY_B`: return home from any game
 
-Rendering note: the home menu redraws only the previous and current selected rows when moving up or down. The decorative top-right background block from the browser mockup is omitted on device to avoid an unwanted dark square on the TFT.
+Rendering note: the home menu redraws only the previous and current selected rows when moving up or down. The decorative top-right background block from the browser mockup is omitted on device to avoid an unwanted dark square on the TFT. Blocks uses cached cell colors and redraws only cells whose contents changed during play, so a falling piece does not clear the whole board each tick.
 
 Blocks controls:
 
 - Left/right: move piece
-- Up: rotate
 - Down: soft drop
 - Center: hard drop or restart after game over
-- Top-right `WIO_KEY_C`: return home
+- Top-right `WIO_KEY_C`: rotate
+- Top-middle `WIO_KEY_B`: return home
+
+Snake controls in `game_console`:
+
+- Five-way switch up/down/left/right: change direction
+- Top-right `WIO_KEY_C`: hold to accelerate
+- Top-middle `WIO_KEY_B`: return home
+- Five-way switch center press: restart after game over
 
 Sky Raid controls:
 
 - Left/right: move ship
-- Up or center: fire
+- Top-right `WIO_KEY_C`: fire
 - Center: restart after game over
-- Top-right `WIO_KEY_C`: return home
+- Top-middle `WIO_KEY_B`: return home
