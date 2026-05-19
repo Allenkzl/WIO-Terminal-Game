@@ -3,8 +3,9 @@
 #include "snake_logic.h"
 
 constexpr int8_t GridWidth = 32;
-constexpr int8_t GridHeight = 24;
+constexpr int8_t GridHeight = 22;
 constexpr int16_t CellSize = 10;
+constexpr int16_t PlayfieldTop = 20;
 constexpr uint16_t NormalTickMs = 180;
 constexpr uint16_t FastTickMs = 70;
 
@@ -50,7 +51,7 @@ static void readDirection() {
 
 static void drawCell(Cell cell, uint16_t color) {
   const int16_t x = cell.x * CellSize;
-  const int16_t y = cell.y * CellSize;
+  const int16_t y = PlayfieldTop + cell.y * CellSize;
   tft.fillRect(x + 1, y + 1, CellSize - 2, CellSize - 2, color);
 }
 
@@ -63,7 +64,7 @@ static void drawScore() {
     return;
   }
 
-  tft.fillRect(0, 0, 148, 18, BackgroundColor);
+  tft.fillRect(0, 0, 320, PlayfieldTop, BackgroundColor);
   tft.setTextColor(TextColor, BackgroundColor);
   tft.setTextSize(2);
   tft.setCursor(4, 2);
@@ -78,10 +79,10 @@ static void drawBoard() {
   tft.fillScreen(BackgroundColor);
 
   for (int16_t x = 0; x < GridWidth * CellSize; x += CellSize) {
-    tft.drawFastVLine(x, 0, GridHeight * CellSize, GridColor);
+    tft.drawFastVLine(x, PlayfieldTop, GridHeight * CellSize, GridColor);
   }
   for (int16_t y = 0; y < GridHeight * CellSize; y += CellSize) {
-    tft.drawFastHLine(0, y, GridWidth * CellSize, GridColor);
+    tft.drawFastHLine(0, PlayfieldTop + y, GridWidth * CellSize, GridColor);
   }
 
   drawCell(game.food(), FoodColor);
@@ -92,15 +93,15 @@ static void drawBoard() {
   drawScore();
 
   if (game.state() == GameState::GameOver) {
-    tft.fillRect(48, 82, 224, 76, TFT_BLACK);
-    tft.drawRect(48, 82, 224, 76, GameOverColor);
+    tft.fillRect(48, 92, 224, 76, TFT_BLACK);
+    tft.drawRect(48, 92, 224, 76, GameOverColor);
     tft.setTextColor(GameOverColor, TFT_BLACK);
     tft.setTextSize(3);
-    tft.setCursor(76, 96);
+    tft.setCursor(76, 106);
     tft.print("GAME OVER");
     tft.setTextColor(TextColor, TFT_BLACK);
     tft.setTextSize(2);
-    tft.setCursor(74, 130);
+    tft.setCursor(74, 140);
     tft.print("Press center");
   }
 }

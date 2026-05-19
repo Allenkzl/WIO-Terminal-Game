@@ -32,6 +32,7 @@
 - Wio Terminal LCD Hello World 示例：可编译并通过 UF2 bootloader 上传到设备。
 - Wio Terminal 贪吃蛇小游戏：五向键控制方向，`WIO_KEY_A` 按住加速，中心键在 Game Over 后重开。
 - 贪吃蛇移动时使用局部格子刷新，避免每次移动 `fillScreen()` 造成整屏闪烁。
+- 贪吃蛇顶部 20px 是状态栏，游戏区域从其下方开始，避免食物或蛇被分数栏覆盖。
 
 ## 重要约定
 
@@ -49,3 +50,4 @@
 | 2026-05-19 | `feature/hello-world` | 初始化 Wio Terminal Hello World 示例项目 |
 | 2026-05-19 | `feature/snake-game` | 添加 Wio Terminal 贪吃蛇小游戏 |
 | 2026-05-19 | `feature/snake-game` | 优化贪吃蛇渲染，移动时改为局部刷新以减少闪屏 |
+| 2026-05-19 | `feature/snake-game` | 调整贪吃蛇布局，避免食物被顶部状态栏遮挡 |

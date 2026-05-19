@@ -77,4 +77,4 @@ Controls:
 - Top-left button `WIO_KEY_A`: hold to accelerate
 - Five-way switch center press: restart after game over
 
-Rendering note: the Snake game uses incremental cell redraws during movement instead of clearing the whole screen each tick. Full-screen redraw is reserved for start, restart, and game over screens.
+Rendering note: the Snake game uses incremental cell redraws during movement instead of clearing the whole screen each tick. Full-screen redraw is reserved for start, restart, and game over screens. The score sits in a dedicated 20 px top status area, and the playfield starts below it so food and snake cells stay visible.
