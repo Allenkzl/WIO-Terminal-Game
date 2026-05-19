@@ -1,0 +1,44 @@
+# Wio Terminal
+
+## 项目简介
+
+用于 Seeed Studio Wio Terminal 的 Arduino 示例项目。当前目标是先跑通本地编译、上传到设备、屏幕显示的最小流程。
+
+## 技术栈
+
+- Arduino CLI
+- Seeed Wio Terminal Arduino core (`Seeeduino:samd:seeed_wio_terminal`)
+- Wio Terminal 内置 LCD，使用 Seeed core 自带的 `TFT_eSPI`
+
+## 目录结构
+
+- `hello_world/`: Arduino sketch 目录
+- `docs/sessions/`: 会话日志
+- `docs/superpowers/plans/`: Superpowers 实施计划
+
+## 当前状态
+
+### 活跃分支
+
+| 分支 | 任务 |
+|------|------|
+| `feature/hello-world` | 跑通 Wio Terminal Hello World 编译与上传流程 |
+
+### 已完成功能
+
+- 暂无
+
+## 重要约定
+
+- 使用 Arduino CLI 编译和上传。
+- 编译屏幕示例时显式指定 Seeed core 自带 LCD 库，避免用户级 `Seeed_GFX` 抢先匹配：
+  `--library /Users/allen/Library/Arduino15/packages/Seeeduino/hardware/samd/1.8.5/libraries/Seeed_Arduino_LCD`
+- Wio Terminal 正常串口在 macOS 上通常类似 `/dev/cu.usbmodem...`。
+- 如果串口不出现，先让设备进入 bootloader：快速拨动电源/复位开关两次，蓝色 LED 应呈呼吸灯状态。
+- 不主动推送到 GitHub，除非用户明确要求。
+
+## 变更日志
+
+| 日期 | 分支 | 说明 |
+|------|------|------|
+| 2026-05-19 | `feature/hello-world` | 初始化 Wio Terminal Hello World 示例项目 |
