@@ -26,7 +26,7 @@
 
 ### 已完成功能
 
-- 暂无
+- Wio Terminal LCD Hello World 示例：可编译并通过 UF2 bootloader 上传到设备。
 
 ## 重要约定
 
