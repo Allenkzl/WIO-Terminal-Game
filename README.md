@@ -4,7 +4,7 @@ Arduino CLI examples for Seeed Studio Wio Terminal.
 
 - `hello_world`: prints `Hello World` on the built-in LCD.
 - `snake_game`: playable Snake game controlled by the five-way switch. Hold `WIO_KEY_A` to accelerate.
-- `game_console`: game-console home menu using the selected card UI. It launches Snake and shows Coming Soon pages for Blocks and Sky Raid.
+- `game_console`: game-console home menu using the selected card UI. It launches Snake, Blocks, and Sky Raid.
 
 ## Compile
 
@@ -114,6 +114,21 @@ Home controls:
 
 - Five-way switch up/down: choose a game
 - Five-way switch center: enter selected game
-- Top-right button `WIO_KEY_C`: return home from a game or Coming Soon page
+- Top-right button `WIO_KEY_C`: return home from any game
 
 Rendering note: the home menu redraws only the previous and current selected rows when moving up or down. The decorative top-right background block from the browser mockup is omitted on device to avoid an unwanted dark square on the TFT.
+
+Blocks controls:
+
+- Left/right: move piece
+- Up: rotate
+- Down: soft drop
+- Center: hard drop or restart after game over
+- Top-right `WIO_KEY_C`: return home
+
+Sky Raid controls:
+
+- Left/right: move ship
+- Up or center: fire
+- Center: restart after game over
+- Top-right `WIO_KEY_C`: return home

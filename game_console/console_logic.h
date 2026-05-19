@@ -11,7 +11,8 @@ enum class GameId : uint8_t {
 enum class ConsoleScreen : uint8_t {
   Home,
   Snake,
-  ComingSoon,
+  Blocks,
+  SkyRaid,
 };
 
 class ConsoleMenu {
@@ -58,7 +59,13 @@ public:
     }
 
     activeGame_ = selectedGame();
-    screen_ = activeGame_ == GameId::Snake ? ConsoleScreen::Snake : ConsoleScreen::ComingSoon;
+    if (activeGame_ == GameId::Blocks) {
+      screen_ = ConsoleScreen::Blocks;
+    } else if (activeGame_ == GameId::SkyRaid) {
+      screen_ = ConsoleScreen::SkyRaid;
+    } else {
+      screen_ = ConsoleScreen::Snake;
+    }
   }
 
   void goHome() {

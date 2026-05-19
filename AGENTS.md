@@ -28,6 +28,7 @@
 | `feature/hello-world` | 跑通 Wio Terminal Hello World 编译与上传流程 |
 | `feature/snake-game` | 添加五向键控制、左上角按钮加速的贪吃蛇小游戏 |
 | `feature/game-console-home` | 添加游戏掌机首页，进入贪吃蛇或 Coming Soon 占位页 |
+| `feature/mvp-games` | 添加俄罗斯方块和飞机大战可玩 MVP |
 
 ### 已完成功能
 
@@ -37,6 +38,7 @@
 - 贪吃蛇顶部 20px 是状态栏，游戏区域从其下方开始，避免食物或蛇被分数栏覆盖。
 - 游戏掌机首页采用方案 B 卡片式菜单：上下选择，中键进入，顶部右键 `WIO_KEY_C` 从游戏或 Coming Soon 返回主页。
 - 游戏掌机首页上下切换时只局部刷新旧选项和新选项；设备端不绘制浏览器 mockup 的右上角装饰块，避免 TFT 上出现黑色方块。
+- 游戏掌机已包含三个可玩 MVP：Snake、Blocks、Sky Raid。所有游戏中顶部右键 `WIO_KEY_C` 返回主页。
 
 ## 重要约定
 
@@ -57,3 +59,4 @@
 | 2026-05-19 | `feature/snake-game` | 调整贪吃蛇布局，避免食物被顶部状态栏遮挡 |
 | 2026-05-19 | `feature/game-console-home` | 添加游戏掌机首页与 Coming Soon 占位页 |
 | 2026-05-19 | `feature/game-console-home` | 优化首页菜单局部刷新并移除右上角装饰块 |
+| 2026-05-19 | `feature/mvp-games` | 添加 Blocks 和 Sky Raid 可玩 MVP |

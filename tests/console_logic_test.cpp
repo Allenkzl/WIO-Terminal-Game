@@ -36,13 +36,13 @@ static void test_enter_selected_game() {
   menu.goHome();
   menu.moveDown();
   menu.enterSelected();
-  assert(menu.screen() == ConsoleScreen::ComingSoon);
+  assert(menu.screen() == ConsoleScreen::Blocks);
   assert(menu.activeGame() == GameId::Blocks);
 
   menu.goHome();
   menu.moveDown();
   menu.enterSelected();
-  assert(menu.screen() == ConsoleScreen::ComingSoon);
+  assert(menu.screen() == ConsoleScreen::SkyRaid);
   assert(menu.activeGame() == GameId::SkyRaid);
 }
 
