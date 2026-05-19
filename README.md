@@ -4,6 +4,7 @@ Arduino CLI examples for Seeed Studio Wio Terminal.
 
 - `hello_world`: prints `Hello World` on the built-in LCD.
 - `snake_game`: playable Snake game controlled by the five-way switch. Hold `WIO_KEY_A` to accelerate.
+- `game_console`: game-console home menu using the selected card UI. It launches Snake and shows Coming Soon pages for Blocks and Sky Raid.
 
 ## Compile
 
@@ -78,3 +79,39 @@ Controls:
 - Five-way switch center press: restart after game over
 
 Rendering note: the Snake game uses incremental cell redraws during movement instead of clearing the whole screen each tick. Full-screen redraw is reserved for start, restart, and game over screens. The score sits in a dedicated 20 px top status area, and the playfield starts below it so food and snake cells stay visible.
+
+## Game Console
+
+Run the menu logic test:
+
+```bash
+c++ -std=c++17 -I. tests/console_logic_test.cpp -o /tmp/console_logic_test && /tmp/console_logic_test
+```
+
+Compile:
+
+```bash
+arduino-cli compile \
+  --fqbn Seeeduino:samd:seeed_wio_terminal \
+  --library /Users/allen/Library/Arduino15/packages/Seeeduino/hardware/samd/1.8.5/libraries/Seeed_Arduino_LCD \
+  --library /Users/allen/Desktop/resourse/Solution/wioTerminal/snake_game \
+  --export-binaries \
+  --output-dir build/game_console \
+  game_console
+```
+
+Generate and upload UF2:
+
+```bash
+node tools/bin-to-uf2.mjs \
+  build/game_console/game_console.ino.bin \
+  build/game_console/game_console.ino.uf2
+
+cp build/game_console/game_console.ino.uf2 /Volumes/Arduino/
+```
+
+Home controls:
+
+- Five-way switch up/down: choose a game
+- Five-way switch center: enter selected game
+- Top-right button `WIO_KEY_C`: return home from a game or Coming Soon page

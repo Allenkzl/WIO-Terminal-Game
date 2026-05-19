@@ -14,6 +14,7 @@
 
 - `hello_world/`: Arduino sketch 目录
 - `snake_game/`: Wio Terminal 贪吃蛇 sketch 与游戏逻辑
+- `game_console/`: 游戏掌机首页、游戏入口与掌机版固件
 - `tests/`: 本机 C++ 逻辑测试
 - `docs/sessions/`: 会话日志
 - `docs/superpowers/plans/`: Superpowers 实施计划
@@ -26,6 +27,7 @@
 |------|------|
 | `feature/hello-world` | 跑通 Wio Terminal Hello World 编译与上传流程 |
 | `feature/snake-game` | 添加五向键控制、左上角按钮加速的贪吃蛇小游戏 |
+| `feature/game-console-home` | 添加游戏掌机首页，进入贪吃蛇或 Coming Soon 占位页 |
 
 ### 已完成功能
 
@@ -33,6 +35,7 @@
 - Wio Terminal 贪吃蛇小游戏：五向键控制方向，`WIO_KEY_A` 按住加速，中心键在 Game Over 后重开。
 - 贪吃蛇移动时使用局部格子刷新，避免每次移动 `fillScreen()` 造成整屏闪烁。
 - 贪吃蛇顶部 20px 是状态栏，游戏区域从其下方开始，避免食物或蛇被分数栏覆盖。
+- 游戏掌机首页采用方案 B 卡片式菜单：上下选择，中键进入，顶部右键 `WIO_KEY_C` 从游戏或 Coming Soon 返回主页。
 
 ## 重要约定
 
@@ -51,3 +54,4 @@
 | 2026-05-19 | `feature/snake-game` | 添加 Wio Terminal 贪吃蛇小游戏 |
 | 2026-05-19 | `feature/snake-game` | 优化贪吃蛇渲染，移动时改为局部刷新以减少闪屏 |
 | 2026-05-19 | `feature/snake-game` | 调整贪吃蛇布局，避免食物被顶部状态栏遮挡 |
+| 2026-05-19 | `feature/game-console-home` | 添加游戏掌机首页与 Coming Soon 占位页 |
