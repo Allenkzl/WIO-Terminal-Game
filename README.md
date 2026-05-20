@@ -117,7 +117,7 @@ Home controls:
 - Five-way switch center: enter selected game
 - Top-middle button `WIO_KEY_B`: return home from any game
 
-Rendering note: the home menu redraws only the previous and current selected rows when moving up or down. The decorative top-right background block from the browser mockup is omitted on device to avoid an unwanted dark square on the TFT. Blocks uses cached cell colors and redraws only cells whose contents changed during play, so a falling piece does not clear the whole board each tick.
+Rendering note: the home menu redraws only the previous and current selected rows when moving up or down. The decorative top-right background block from the browser mockup is omitted on device to avoid an unwanted dark square on the TFT. Blocks and Sky Raid use cached cell colors and redraw only cells whose contents changed during play.
 
 Blocks controls:
 
@@ -142,3 +142,4 @@ Sky Raid controls:
 - Top-middle `WIO_KEY_B`: return home
 
 Sky Raid calibrates the current holding angle when entering the game. Hold the Wio Terminal in your neutral playing position before pressing center on the home menu.
+The ship is drawn as a four-cell mound shape: three cells on the bottom row and one centered cell above. Enemy collision is checked against only those occupied ship cells.

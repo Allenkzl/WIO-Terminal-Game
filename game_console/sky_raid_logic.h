@@ -175,6 +175,11 @@ private:
   uint8_t spawnIndex_ = 0;
   Enemy enemies_[MaxEnemies];
 
+  bool isPlayerShapeCell(int8_t x, int8_t y) const {
+    return (x == playerX_ && y == playerY_ - 1) ||
+           (y == playerY_ && x >= playerX_ - 1 && x <= playerX_ + 1);
+  }
+
   void resolveBulletHits() {
     if (!bulletActive_) {
       return;
@@ -195,7 +200,7 @@ private:
       if (!enemies_[i].active) {
         continue;
       }
-      const bool hitsShip = enemies_[i].x >= playerX_ - 1 && enemies_[i].x <= playerX_ + 1 && enemies_[i].y >= playerY_ - 1;
+      const bool hitsShip = isPlayerShapeCell(enemies_[i].x, enemies_[i].y);
       if (enemies_[i].y >= Height - 1 || hitsShip) {
         state_ = SkyRaidState::GameOver;
         return;

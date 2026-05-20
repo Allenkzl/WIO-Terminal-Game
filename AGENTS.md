@@ -41,7 +41,7 @@
 - 游戏掌机首页上下切换时只局部刷新旧选项和新选项；设备端不绘制浏览器 mockup 的右上角装饰块，避免 TFT 上出现黑色方块。
 - 游戏掌机已包含三个可玩 MVP：Snake、Blocks、Sky Raid。顶部中键 `WIO_KEY_B` 返回主页；顶部右键 `WIO_KEY_C` 作为游戏功能键。
 - Blocks 使用格子颜色缓存做差分刷新，下落时只重画内容变化的格子，避免整块棋盘或整屏闪烁。
-- Sky Raid 使用 Wio Terminal 板载 LIS3DHTR 加速度计做倾斜控制，进入游戏时校准当前握持姿态，`WIO_KEY_C` 射击。
+- Sky Raid 使用 Wio Terminal 板载 LIS3DHTR 加速度计做倾斜控制，进入游戏时校准当前握持姿态，`WIO_KEY_C` 射击；渲染同样使用格子颜色缓存做差分刷新。
 
 ## 重要约定
 

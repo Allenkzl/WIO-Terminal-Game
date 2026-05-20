@@ -55,9 +55,12 @@ uint32_t lastSkyRaidTickAt = 0;
 uint32_t lastSkyRaidTiltAt = 0;
 uint16_t lastRenderedScore = 0xffff;
 uint16_t lastBlocksRenderedScore = 0xffff;
+uint16_t lastSkyRaidRenderedScore = 0xffff;
 GameState lastRenderedState = GameState::GameOver;
 BlocksState lastBlocksRenderedState = BlocksState::GameOver;
+SkyRaidState lastSkyRaidRenderedState = SkyRaidState::GameOver;
 uint16_t renderedBlocksCells[BlocksGame::BoardHeight][BlocksGame::BoardWidth];
+uint16_t renderedSkyRaidCells[SkyRaidGame::Height][SkyRaidGame::Width];
 bool accelerometerReady = false;
 float skyRaidCenterX = 0.0f;
 float skyRaidCenterY = 0.0f;
@@ -385,17 +388,49 @@ static void drawSkyRaidShip(int8_t x, int8_t y, uint16_t color) {
   drawSkyRaidCell(x - 1, y, color);
   drawSkyRaidCell(x, y, color);
   drawSkyRaidCell(x + 1, y, color);
-  drawSkyRaidCell(x - 1, y - 1, color);
-  drawSkyRaidCell(x + 1, y - 1, color);
+  drawSkyRaidCell(x, y - 1, color);
+}
+
+static bool isSkyRaidShipCell(int8_t x, int8_t y) {
+  return (x == skyRaid.playerX() && y == skyRaid.playerY() - 1) ||
+         (y == skyRaid.playerY() && x >= skyRaid.playerX() - 1 && x <= skyRaid.playerX() + 1);
+}
+
+static uint16_t desiredSkyRaidCellColor(int8_t x, int8_t y) {
+  if (isSkyRaidShipCell(x, y)) {
+    return TFT_CYAN;
+  }
+  if (skyRaid.bulletActive() && skyRaid.bulletX() == x && skyRaid.bulletY() == y) {
+    return TFT_YELLOW;
+  }
+  for (uint8_t i = 0; i < SkyRaidGame::MaxEnemies; i += 1) {
+    const Enemy enemy = skyRaid.enemy(i);
+    if (enemy.active && enemy.x == x && enemy.y == y) {
+      return TFT_RED;
+    }
+  }
+  return 0x0841;
+}
+
+static void invalidateSkyRaidCells() {
+  for (int8_t y = 0; y < SkyRaidGame::Height; y += 1) {
+    for (int8_t x = 0; x < SkyRaidGame::Width; x += 1) {
+      renderedSkyRaidCells[y][x] = 0xffff;
+    }
+  }
 }
 
 static void drawSkyRaidStatus() {
+  if (skyRaid.score() == lastSkyRaidRenderedScore) {
+    return;
+  }
   tft.fillRect(4, 0, 180, 18, BackgroundColor);
   tft.setTextColor(TextColor, BackgroundColor);
   tft.setTextSize(1);
   tft.setCursor(4, 4);
   tft.print("Sky Raid  Score ");
   tft.print(skyRaid.score());
+  lastSkyRaidRenderedScore = skyRaid.score();
 }
 
 static void drawSkyRaidFrame() {
@@ -413,27 +448,19 @@ static void drawSkyRaidFrame() {
 }
 
 static void drawSkyRaidBoard() {
-  tft.fillRect(SkyRaidLeft, SkyRaidTop, SkyRaidBoardW, SkyRaidBoardH, BackgroundColor);
   drawSkyRaidStatus();
 
   for (int8_t y = 0; y < SkyRaidGame::Height; y += 1) {
     for (int8_t x = 0; x < SkyRaidGame::Width; x += 1) {
-      drawSkyRaidCell(x, y, 0x0841);
+      const uint16_t color = desiredSkyRaidCellColor(x, y);
+      if (renderedSkyRaidCells[y][x] != color) {
+        drawSkyRaidCell(x, y, color);
+        renderedSkyRaidCells[y][x] = color;
+      }
     }
   }
 
-  if (skyRaid.bulletActive()) {
-    drawSkyRaidCell(skyRaid.bulletX(), skyRaid.bulletY(), TFT_YELLOW);
-  }
-  for (uint8_t i = 0; i < SkyRaidGame::MaxEnemies; i += 1) {
-    const Enemy enemy = skyRaid.enemy(i);
-    if (enemy.active) {
-      drawSkyRaidCell(enemy.x, enemy.y, TFT_RED);
-    }
-  }
-  drawSkyRaidShip(skyRaid.playerX(), skyRaid.playerY(), TFT_CYAN);
-
-  if (skyRaid.state() == SkyRaidState::GameOver) {
+  if (skyRaid.state() == SkyRaidState::GameOver && lastSkyRaidRenderedState != SkyRaidState::GameOver) {
     tft.fillRect(72, 88, 176, 72, TFT_BLACK);
     tft.drawRect(72, 88, 176, 72, GameOverColor);
     tft.setTextColor(GameOverColor, TFT_BLACK);
@@ -445,11 +472,15 @@ static void drawSkyRaidBoard() {
     tft.setCursor(104, 132);
     tft.print("CENTER RESTART");
   }
+  lastSkyRaidRenderedState = skyRaid.state();
 }
 
 static void startSkyRaid() {
   skyRaid.reset();
   calibrateSkyRaidTilt();
+  lastSkyRaidRenderedScore = 0xffff;
+  lastSkyRaidRenderedState = SkyRaidState::GameOver;
+  invalidateSkyRaidCells();
   drawSkyRaidFrame();
   drawSkyRaidBoard();
   lastSkyRaidTickAt = millis();
