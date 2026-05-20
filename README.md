@@ -1,6 +1,6 @@
 # Wio Terminal Game Console
 
-Arduino CLI project for a Seeed Studio Wio Terminal handheld game console.
+Arduino CLI project for a Seeed Studio Wio Terminal handheld game console. This repository is trimmed to the final console firmware and the small helper/library files needed to build and upload it.
 
 The console includes a home menu and three playable games:
 
@@ -41,7 +41,7 @@ node tools/bin-to-uf2.mjs \
 Put the Wio Terminal into bootloader mode:
 
 ```bash
-stty -f /dev/cu.usbmodem11201 1200 hupcl
+stty -f /dev/cu.usbmodemXXXX 1200 hupcl
 ```
 
 Then copy the UF2:
