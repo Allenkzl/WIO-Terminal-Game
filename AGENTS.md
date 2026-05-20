@@ -29,7 +29,6 @@
 | `feature/hello-world` | 跑通 Wio Terminal Hello World 编译与上传流程 |
 | `feature/snake-game` | 添加五向键控制、左上角按钮加速的贪吃蛇小游戏 |
 | `feature/game-console-home` | 添加游戏掌机首页，进入贪吃蛇或 Coming Soon 占位页 |
-| `feature/mvp-games` | 添加俄罗斯方块和飞机大战可玩 MVP |
 
 ### 已完成功能
 
@@ -65,3 +64,4 @@
 | 2026-05-19 | `feature/game-console-home` | 添加游戏掌机首页与 Coming Soon 占位页 |
 | 2026-05-19 | `feature/game-console-home` | 优化首页菜单局部刷新并移除右上角装饰块 |
 | 2026-05-19 | `feature/mvp-games` | 添加 Blocks 和 Sky Raid 可玩 MVP |
+| 2026-05-20 | `main` | 合并 `feature/mvp-games` 并推送到 GitHub 远程仓库 |
