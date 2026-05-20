@@ -15,7 +15,7 @@ constexpr uint16_t NormalTickMs = 180;
 constexpr uint16_t FastTickMs = 70;
 constexpr uint16_t BlocksTickMs = 480;
 constexpr uint16_t SkyRaidTickMs = 150;
-constexpr uint16_t SkyRaidTiltTickMs = 95;
+constexpr uint16_t SkyRaidTiltTickMs = 180;
 constexpr float SkyRaidTiltDeadzone = 0.18f;
 constexpr int16_t BlocksCellW = 18;
 constexpr int16_t BlocksCellH = 12;
@@ -81,6 +81,10 @@ static bool pressedEdge(uint32_t pin, bool& lastState) {
   const bool edge = current && !lastState;
   lastState = current;
   return edge;
+}
+
+static float absFloat(float value) {
+  return value < 0.0f ? -value : value;
 }
 
 static void resetButtonEdges() {
@@ -686,39 +690,41 @@ static void handleSkyRaid() {
   if (accelerometerReady && now - lastSkyRaidTiltAt >= SkyRaidTiltTickMs) {
     const float x = accelerometer.getAccelerationX() - skyRaidCenterX;
     const float y = accelerometer.getAccelerationY() - skyRaidCenterY;
+    const float absX = absFloat(x);
+    const float absY = absFloat(y);
 
-    if (x > SkyRaidTiltDeadzone) {
-      skyRaid.moveRight();
+    if (absX >= absY && absX > SkyRaidTiltDeadzone) {
+      if (x > 0.0f) {
+        skyRaid.moveRight();
+      } else {
+        skyRaid.moveLeft();
+      }
       changed = true;
-    } else if (x < -SkyRaidTiltDeadzone) {
-      skyRaid.moveLeft();
-      changed = true;
-    }
-
-    if (y > SkyRaidTiltDeadzone) {
-      skyRaid.moveDown();
-      changed = true;
-    } else if (y < -SkyRaidTiltDeadzone) {
-      skyRaid.moveUp();
+    } else if (absY > SkyRaidTiltDeadzone) {
+      if (y > 0.0f) {
+        skyRaid.moveDown();
+      } else {
+        skyRaid.moveUp();
+      }
       changed = true;
     }
 
     lastSkyRaidTiltAt = now;
-  } else if (!accelerometerReady) {
+  } else if (!accelerometerReady && now - lastSkyRaidTiltAt >= SkyRaidTiltTickMs) {
     if (pressed(WIO_5S_LEFT)) {
       skyRaid.moveLeft();
       changed = true;
     } else if (pressed(WIO_5S_RIGHT)) {
       skyRaid.moveRight();
       changed = true;
-    }
-    if (pressed(WIO_5S_UP)) {
+    } else if (pressed(WIO_5S_UP)) {
       skyRaid.moveUp();
       changed = true;
     } else if (pressed(WIO_5S_DOWN)) {
       skyRaid.moveDown();
       changed = true;
     }
+    lastSkyRaidTiltAt = now;
   }
   if (pressedEdge(WIO_KEY_C, lastC)) {
     skyRaid.fire();

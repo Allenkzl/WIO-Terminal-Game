@@ -89,6 +89,23 @@ static void test_enemy_near_ship_but_not_on_shape_does_not_game_over() {
   assert(game.state() == SkyRaidState::Playing);
 }
 
+static void test_enemy_reaching_bottom_does_not_game_over() {
+  SkyRaidGame game;
+
+  game.setPlayerXForTest(3);
+  game.setPlayerYForTest(8);
+  game.spawnEnemyForTest(12, SkyRaidGame::Height - 2);
+  game.step();
+
+  assert(game.state() == SkyRaidState::Playing);
+  assert(game.enemyCount() == 1);
+
+  game.step();
+
+  assert(game.state() == SkyRaidState::Playing);
+  assert(game.enemyCount() == 0);
+}
+
 int main() {
   test_initial_state_and_movement_bounds();
   test_fire_and_bullet_moves();
@@ -96,6 +113,7 @@ int main() {
   test_enemy_hit_scores();
   test_enemy_collision_game_over();
   test_enemy_near_ship_but_not_on_shape_does_not_game_over();
+  test_enemy_reaching_bottom_does_not_game_over();
 
   std::cout << "sky raid logic tests passed\n";
 }

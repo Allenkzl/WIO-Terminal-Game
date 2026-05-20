@@ -134,6 +134,7 @@ public:
 
     resolveBulletHits();
     resolvePlayerHits();
+    removeMissedEnemies();
 
     if (tick_ % 5 == 0) {
       spawnEnemy();
@@ -201,9 +202,17 @@ private:
         continue;
       }
       const bool hitsShip = isPlayerShapeCell(enemies_[i].x, enemies_[i].y);
-      if (enemies_[i].y >= Height - 1 || hitsShip) {
+      if (hitsShip) {
         state_ = SkyRaidState::GameOver;
         return;
+      }
+    }
+  }
+
+  void removeMissedEnemies() {
+    for (uint8_t i = 0; i < MaxEnemies; i += 1) {
+      if (enemies_[i].active && enemies_[i].y >= Height) {
+        enemies_[i].active = false;
       }
     }
   }
