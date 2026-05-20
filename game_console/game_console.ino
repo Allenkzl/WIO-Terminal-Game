@@ -110,10 +110,10 @@ static void setupButtons() {
 }
 
 static void setupAccelerometer() {
-  accelerometer.begin(Wire, LIS3DHTR_ADDRESS_UPDATED);
+  accelerometer.begin(Wire1, LIS3DHTR_ADDRESS_UPDATED);
   delay(100);
   if (!accelerometer) {
-    accelerometer.begin(Wire);
+    accelerometer.begin(Wire1);
     delay(100);
   }
 
@@ -695,16 +695,16 @@ static void handleSkyRaid() {
 
     if (absX >= absY && absX > SkyRaidTiltDeadzone) {
       if (x > 0.0f) {
-        skyRaid.moveRight();
+        skyRaid.moveDown();
       } else {
-        skyRaid.moveLeft();
+        skyRaid.moveUp();
       }
       changed = true;
     } else if (absY > SkyRaidTiltDeadzone) {
       if (y > 0.0f) {
-        skyRaid.moveDown();
+        skyRaid.moveLeft();
       } else {
-        skyRaid.moveUp();
+        skyRaid.moveRight();
       }
       changed = true;
     }

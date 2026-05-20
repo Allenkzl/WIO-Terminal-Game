@@ -141,6 +141,6 @@ Sky Raid controls:
 - Center: restart after game over
 - Top-middle `WIO_KEY_B`: return home
 
-Sky Raid calibrates the current holding angle when entering the game. Hold the Wio Terminal in your neutral playing position before pressing center on the home menu. Tilt movement is stepped: the ship moves at most one grid cell per control tick.
+Sky Raid uses the three-button side as forward and the Type-C side as back. It calibrates the current holding angle when entering the game; hold the Wio Terminal in your neutral playing position before pressing center on the home menu. Tilt movement is stepped: the ship moves at most one grid cell per control tick.
 The ship is drawn as a four-cell mound shape: three cells on the bottom row and one centered cell above. Enemy collision is checked against only those occupied ship cells.
 Enemies that fly past the bottom edge are removed; only a direct hit on the ship ends the game.
