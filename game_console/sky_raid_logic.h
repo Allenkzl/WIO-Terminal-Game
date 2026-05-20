@@ -17,7 +17,7 @@ class SkyRaidGame {
 public:
   static const int8_t Width = 16;
   static const int8_t Height = 18;
-  static const int8_t PlayerY = Height - 2;
+  static const int8_t DefaultPlayerY = Height - 2;
   static const uint8_t MaxEnemies = 6;
 
   SkyRaidGame() {
@@ -28,6 +28,7 @@ public:
     state_ = SkyRaidState::Playing;
     score_ = 0;
     playerX_ = Width / 2;
+    playerY_ = DefaultPlayerY;
     bulletActive_ = false;
     bulletX_ = 0;
     bulletY_ = 0;
@@ -48,6 +49,10 @@ public:
 
   int8_t playerX() const {
     return playerX_;
+  }
+
+  int8_t playerY() const {
+    return playerY_;
   }
 
   bool bulletActive() const {
@@ -88,11 +93,23 @@ public:
     }
   }
 
+  void moveUp() {
+    if (playerY_ > 2) {
+      playerY_ -= 1;
+    }
+  }
+
+  void moveDown() {
+    if (playerY_ < Height - 2) {
+      playerY_ += 1;
+    }
+  }
+
   void fire() {
     if (!bulletActive_ && state_ == SkyRaidState::Playing) {
       bulletActive_ = true;
       bulletX_ = playerX_;
-      bulletY_ = PlayerY - 1;
+      bulletY_ = playerY_ - 1;
     }
   }
 
@@ -127,6 +144,10 @@ public:
     playerX_ = x;
   }
 
+  void setPlayerYForTest(int8_t y) {
+    playerY_ = y;
+  }
+
   void setBulletForTest(int8_t x, int8_t y) {
     bulletActive_ = true;
     bulletX_ = x;
@@ -146,6 +167,7 @@ private:
   SkyRaidState state_ = SkyRaidState::Playing;
   uint16_t score_ = 0;
   int8_t playerX_ = Width / 2;
+  int8_t playerY_ = DefaultPlayerY;
   bool bulletActive_ = false;
   int8_t bulletX_ = 0;
   int8_t bulletY_ = 0;
@@ -173,7 +195,7 @@ private:
       if (!enemies_[i].active) {
         continue;
       }
-      const bool hitsShip = enemies_[i].x >= playerX_ - 1 && enemies_[i].x <= playerX_ + 1 && enemies_[i].y >= PlayerY - 1;
+      const bool hitsShip = enemies_[i].x >= playerX_ - 1 && enemies_[i].x <= playerX_ + 1 && enemies_[i].y >= playerY_ - 1;
       if (enemies_[i].y >= Height - 1 || hitsShip) {
         state_ = SkyRaidState::GameOver;
         return;

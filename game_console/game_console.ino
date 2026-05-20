@@ -1,4 +1,6 @@
 #include <TFT_eSPI.h>
+#include <Wire.h>
+#include "LIS3DHTR.h"
 
 #include "blocks_logic.h"
 #include "console_logic.h"
@@ -13,6 +15,8 @@ constexpr uint16_t NormalTickMs = 180;
 constexpr uint16_t FastTickMs = 70;
 constexpr uint16_t BlocksTickMs = 480;
 constexpr uint16_t SkyRaidTickMs = 150;
+constexpr uint16_t SkyRaidTiltTickMs = 95;
+constexpr float SkyRaidTiltDeadzone = 0.18f;
 constexpr int16_t BlocksCellW = 18;
 constexpr int16_t BlocksCellH = 12;
 constexpr int16_t BlocksLeft = 8;
@@ -39,6 +43,7 @@ constexpr uint16_t FoodColor = TFT_RED;
 constexpr uint16_t GameOverColor = TFT_ORANGE;
 
 TFT_eSPI tft;
+LIS3DHTR<TwoWire> accelerometer;
 ConsoleMenu menu;
 SnakeGame snake(GridWidth, GridHeight);
 BlocksGame blocks;
@@ -47,11 +52,15 @@ SkyRaidGame skyRaid;
 uint32_t lastTickAt = 0;
 uint32_t lastBlocksTickAt = 0;
 uint32_t lastSkyRaidTickAt = 0;
+uint32_t lastSkyRaidTiltAt = 0;
 uint16_t lastRenderedScore = 0xffff;
 uint16_t lastBlocksRenderedScore = 0xffff;
 GameState lastRenderedState = GameState::GameOver;
 BlocksState lastBlocksRenderedState = BlocksState::GameOver;
 uint16_t renderedBlocksCells[BlocksGame::BoardHeight][BlocksGame::BoardWidth];
+bool accelerometerReady = false;
+float skyRaidCenterX = 0.0f;
+float skyRaidCenterY = 0.0f;
 bool lastUp = false;
 bool lastDown = false;
 bool lastLeft = false;
@@ -91,6 +100,39 @@ static void setupButtons() {
   pinMode(WIO_KEY_B, INPUT_PULLUP);
   pinMode(WIO_KEY_C, INPUT_PULLUP);
   resetButtonEdges();
+}
+
+static void setupAccelerometer() {
+  accelerometer.begin(Wire, LIS3DHTR_ADDRESS_UPDATED);
+  delay(100);
+  if (!accelerometer) {
+    accelerometer.begin(Wire);
+    delay(100);
+  }
+
+  accelerometerReady = static_cast<bool>(accelerometer);
+  if (accelerometerReady) {
+    accelerometer.setFullScaleRange(LIS3DHTR_RANGE_2G);
+    accelerometer.setOutputDataRate(LIS3DHTR_DATARATE_50HZ);
+    accelerometer.setHighSolution(true);
+  }
+}
+
+static void calibrateSkyRaidTilt() {
+  if (!accelerometerReady) {
+    return;
+  }
+
+  float sumX = 0.0f;
+  float sumY = 0.0f;
+  constexpr uint8_t Samples = 12;
+  for (uint8_t i = 0; i < Samples; i += 1) {
+    sumX += accelerometer.getAccelerationX();
+    sumY += accelerometer.getAccelerationY();
+    delay(4);
+  }
+  skyRaidCenterX = sumX / Samples;
+  skyRaidCenterY = sumY / Samples;
 }
 
 static void drawHomeItem(uint8_t index, const char* name, const char* badge, bool selected) {
@@ -361,10 +403,12 @@ static void drawSkyRaidFrame() {
   drawSkyRaidStatus();
   tft.setTextColor(TextColor, BackgroundColor);
   tft.setTextSize(1);
-  tft.setCursor(226, 4);
+  tft.setCursor(204, 4);
+  tft.print(accelerometerReady ? "TILT" : "KEYS");
+  tft.setCursor(244, 4);
   tft.print("C:FIRE");
-  tft.setCursor(276, 4);
-  tft.print("B:HOME");
+  tft.setCursor(292, 4);
+  tft.print("B");
   tft.drawRect(SkyRaidLeft - 1, SkyRaidTop - 1, SkyRaidBoardW + 2, SkyRaidBoardH + 2, 0x6B4D);
 }
 
@@ -387,7 +431,7 @@ static void drawSkyRaidBoard() {
       drawSkyRaidCell(enemy.x, enemy.y, TFT_RED);
     }
   }
-  drawSkyRaidShip(skyRaid.playerX(), SkyRaidGame::PlayerY, TFT_CYAN);
+  drawSkyRaidShip(skyRaid.playerX(), skyRaid.playerY(), TFT_CYAN);
 
   if (skyRaid.state() == SkyRaidState::GameOver) {
     tft.fillRect(72, 88, 176, 72, TFT_BLACK);
@@ -405,9 +449,11 @@ static void drawSkyRaidBoard() {
 
 static void startSkyRaid() {
   skyRaid.reset();
+  calibrateSkyRaidTilt();
   drawSkyRaidFrame();
   drawSkyRaidBoard();
   lastSkyRaidTickAt = millis();
+  lastSkyRaidTiltAt = millis();
 }
 
 static void readSnakeDirection() {
@@ -605,19 +651,49 @@ static void handleSkyRaid() {
   }
 
   bool changed = false;
-  if (pressed(WIO_5S_LEFT)) {
-    skyRaid.moveLeft();
-    changed = true;
-  } else if (pressed(WIO_5S_RIGHT)) {
-    skyRaid.moveRight();
-    changed = true;
+  const uint32_t now = millis();
+  if (accelerometerReady && now - lastSkyRaidTiltAt >= SkyRaidTiltTickMs) {
+    const float x = accelerometer.getAccelerationX() - skyRaidCenterX;
+    const float y = accelerometer.getAccelerationY() - skyRaidCenterY;
+
+    if (x > SkyRaidTiltDeadzone) {
+      skyRaid.moveRight();
+      changed = true;
+    } else if (x < -SkyRaidTiltDeadzone) {
+      skyRaid.moveLeft();
+      changed = true;
+    }
+
+    if (y > SkyRaidTiltDeadzone) {
+      skyRaid.moveDown();
+      changed = true;
+    } else if (y < -SkyRaidTiltDeadzone) {
+      skyRaid.moveUp();
+      changed = true;
+    }
+
+    lastSkyRaidTiltAt = now;
+  } else if (!accelerometerReady) {
+    if (pressed(WIO_5S_LEFT)) {
+      skyRaid.moveLeft();
+      changed = true;
+    } else if (pressed(WIO_5S_RIGHT)) {
+      skyRaid.moveRight();
+      changed = true;
+    }
+    if (pressed(WIO_5S_UP)) {
+      skyRaid.moveUp();
+      changed = true;
+    } else if (pressed(WIO_5S_DOWN)) {
+      skyRaid.moveDown();
+      changed = true;
+    }
   }
   if (pressedEdge(WIO_KEY_C, lastC)) {
     skyRaid.fire();
     changed = true;
   }
 
-  const uint32_t now = millis();
   if (now - lastSkyRaidTickAt >= SkyRaidTickMs) {
     skyRaid.step();
     changed = true;
@@ -657,6 +733,7 @@ static void handleSnake() {
 void setup() {
   Serial.begin(115200);
   setupButtons();
+  setupAccelerometer();
 
   tft.begin();
   tft.setRotation(3);

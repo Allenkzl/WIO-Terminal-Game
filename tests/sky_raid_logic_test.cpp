@@ -9,6 +9,7 @@ static void test_initial_state_and_movement_bounds() {
   assert(game.state() == SkyRaidState::Playing);
   assert(game.score() == 0);
   assert(game.playerX() == SkyRaidGame::Width / 2);
+  assert(game.playerY() == SkyRaidGame::DefaultPlayerY);
 
   for (int i = 0; i < 40; i += 1) {
     game.moveLeft();
@@ -19,6 +20,16 @@ static void test_initial_state_and_movement_bounds() {
     game.moveRight();
   }
   assert(game.playerX() == SkyRaidGame::Width - 2);
+
+  for (int i = 0; i < 40; i += 1) {
+    game.moveUp();
+  }
+  assert(game.playerY() == 2);
+
+  for (int i = 0; i < 40; i += 1) {
+    game.moveDown();
+  }
+  assert(game.playerY() == SkyRaidGame::Height - 2);
 }
 
 static void test_fire_and_bullet_moves() {
@@ -26,10 +37,21 @@ static void test_fire_and_bullet_moves() {
 
   game.fire();
   assert(game.bulletActive());
-  assert(game.bulletY() == SkyRaidGame::PlayerY - 1);
+  assert(game.bulletY() == SkyRaidGame::DefaultPlayerY - 1);
 
   game.step();
-  assert(game.bulletY() == SkyRaidGame::PlayerY - 2);
+  assert(game.bulletY() == SkyRaidGame::DefaultPlayerY - 2);
+}
+
+static void test_fire_uses_current_player_position() {
+  SkyRaidGame game;
+
+  game.setPlayerXForTest(5);
+  game.setPlayerYForTest(10);
+  game.fire();
+
+  assert(game.bulletX() == 5);
+  assert(game.bulletY() == 9);
 }
 
 static void test_enemy_hit_scores() {
@@ -49,7 +71,8 @@ static void test_enemy_collision_game_over() {
   SkyRaidGame game;
 
   game.setPlayerXForTest(3);
-  game.spawnEnemyForTest(2, SkyRaidGame::PlayerY - 1);
+  game.setPlayerYForTest(8);
+  game.spawnEnemyForTest(2, 7);
   game.step();
 
   assert(game.state() == SkyRaidState::GameOver);
@@ -58,6 +81,7 @@ static void test_enemy_collision_game_over() {
 int main() {
   test_initial_state_and_movement_bounds();
   test_fire_and_bullet_moves();
+  test_fire_uses_current_player_position();
   test_enemy_hit_scores();
   test_enemy_collision_game_over();
 

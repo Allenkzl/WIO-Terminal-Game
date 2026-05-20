@@ -95,6 +95,7 @@ arduino-cli compile \
   --fqbn Seeeduino:samd:seeed_wio_terminal \
   --library /Users/allen/Library/Arduino15/packages/Seeeduino/hardware/samd/1.8.5/libraries/Seeed_Arduino_LCD \
   --library /Users/allen/Desktop/resourse/Solution/wioTerminal/snake_game \
+  --library /Users/allen/Desktop/resourse/Solution/wioTerminal/lib/Seeed_Arduino_LIS3DHTR \
   --export-binaries \
   --output-dir build/game_console \
   game_console
@@ -135,7 +136,9 @@ Snake controls in `game_console`:
 
 Sky Raid controls:
 
-- Left/right: move ship
+- Tilt the Wio Terminal left/right/forward/back: move ship
 - Top-right `WIO_KEY_C`: fire
 - Center: restart after game over
 - Top-middle `WIO_KEY_B`: return home
+
+Sky Raid calibrates the current holding angle when entering the game. Hold the Wio Terminal in your neutral playing position before pressing center on the home menu.
